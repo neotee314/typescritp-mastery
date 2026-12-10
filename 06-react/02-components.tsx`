@@ -1,0 +1,97 @@
+
+// ============================================================
+// 06.2 — Typed React components
+// ============================================================
+import React from "react";
+
+// ---------- Props interface ----------
+interface GreetingProps {
+  name: string;
+  age?: number;           // optional
+  onGreet?: (name: string) => void;
+}
+
+// ---------- Function component (plain) ----------
+function Greeting({ name, age, onGreet }: GreetingProps) {
+  return (
+    <div>
+      <h1>Hello, {name}!</h1>
+      {age !== undefined && <p>Age: {age}</p>}
+      <button onClick={() => onGreet?.(name)}>Greet</button>
+    </div>
+  );
+}
+
+// ---------- React.FC variant ----------
+const Card: React.FC<{ title: string; children: React.ReactNode }> = ({
+  title,
+  children,
+}) => (
+  <div className="card">
+    <h2>{title}</h2>
+    {children}
+  </div>
+);
+
+// ---------- Typed events ----------
+function SearchBox() {
+  const [query, setQuery] = React.useState("");
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    console.log("Search:", query);
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={query} onChange={handleChange} placeholder="Search..." />
+      <button type="submit">Go</button>
+    </form>
+  );
+}
+
+// ---------- Typed refs ----------
+function FocusInput() {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const focus = () => inputRef.current?.focus();
+
+  return (
+    <div>
+      <input ref={inputRef} />
+      <button onClick={focus}>Focus</button>
+    </div>
+  );
+}
+
+// ---------- Generic list component ----------
+interface ListProps<T> {
+  items: T[];
+  renderItem: (item: T, index: number) => React.ReactNode;
+}
+
+function List<T>({ items, renderItem }: ListProps<T>) {
+  return <ul>{items.map(renderItem)}</ul>;
+}
+
+// ---------- Usage ----------
+export default function App() {
+  return (
+    <div>
+      <Greeting name="Alice" age={30} onGreet={(n) => console.log("Hi", n)} />
+      <Card title="Info">
+        <p>Card content goes here.</p>
+      </Card>
+      <SearchBox />
+      <FocusInput />
+      <List
+        items={["apple", "banana", "cherry"]}
+        renderItem={(item, i) => <li key={i}>{item}</li>}
+      />
+    </div>
+  );
+}
